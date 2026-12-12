@@ -30,4 +30,4 @@ Central repository for shared AI agent skills and subagents across repositories.
 
 ## Syncing to other repositories
 
-Target repositories stay aligned automatically via the reusable `sync-skills.yml` workflow in [`Berack96/workflows`](https://github.com/Berack96/workflows).
+Target repositories stay aligned automatically via the reusable `sync.yml` workflow in [`Berack96/workflows`](https://github.com/Berack96/workflows).
