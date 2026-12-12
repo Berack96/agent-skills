@@ -1,6 +1,6 @@
 ---
-name: council
-description: Trigger this if the user says 'council'.
+name: review-council
+description: Parallel code review across three models from different providers. Trigger when the user says 'council' or 'review council'.
 ---
 
 # Council

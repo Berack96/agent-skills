@@ -1,5 +1,5 @@
 ---
-name: babysit-pr
+name: pr-watch
 description: Monitor a pull request through review and CI. Use when the user asks to monitor, watch, or babysit a PR.
 ---
 
@@ -87,7 +87,7 @@ CodeRabbit is advisory. Treat its findings like any other finding, but never
 wait for it and never hold a merge for it.
 
 If a review bot leaves feedback you believe is not worth addressing, reply with
-a written reason and resolve the comment. Use the `leaving-pr-comments` skill
+a written reason and resolve the comment. Use the `pr-comment` skill
 for every comment posted on the user's behalf.
 
 Screenshots and videos help as well, when you have a way to upload them.

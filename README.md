@@ -4,28 +4,28 @@ Central repository for shared AI agent skills and subagents across repositories.
 
 ## Structure
 
+- [`AGENTS.md`](AGENTS.md): canonical instructions file.
 - [`skills/`](skills): canonical skill definitions (`SKILL.md`).
 - [`agents/`](agents): canonical subagent definitions.
-- `.claude/skills`, `.claude/agents`, `.agents/skills`, `.codex/skills`: symlinks pointing to `skills/` and `agents/` so any harness opened in this repository discovers them automatically.
+- `.claude/CLAUDE.md` → `../AGENTS.md`, `.claude/skills` → `../skills`, `.claude/agents` → `../agents`, `.agents/skills` → `../skills`, `.codex/skills` → `../skills`: symlinks so Claude Code, Codex, and T3 Code discover everything automatically without duplication.
 
 ## Included skills
 
-### Core discipline
-- `minimal-diff`: self-check of scope and minimality before finishing a code change.
-- `documentation`: routes documentation updates to the right file without duplication.
-- `commit`: clean, single-purpose Conventional Commits.
-- `pr`: step-by-step draft PR workflow with pre-ready independent review.
-
-### T3 Code / multi-agent workflows (adapted from [`t3dotgg/tstack`](https://github.com/t3dotgg/tstack))
-- `full-stop`: end-to-end autonomous workflow (implement → prove → review → PR → babysit CI) that stops before merging.
-- `full-send`: same as `full-stop`, including autonomous merge once the merge gate passes.
-- `sol-loop`: iterative review loop with a second provider model (`delegate_task` in T3 Code).
-- `council`: parallel review across three models from different providers.
-- `file-pr`: concise problem-first PR with verification proof.
-- `babysit-pr`: monitors CI and review bots (`watch_pull_request` in T3 Code, `pr-wait` elsewhere).
-- `leaving-pr-comments`: formats agent-authored PR comments.
+| Skill | Trigger / Purpose |
+| --- | --- |
+| `code-minimal` | Self-check of scope and minimality on `git diff` before closing a task. |
+| `docs-update` | Routes documentation updates to the right file without duplication. |
+| `git-commit` | Single-purpose Conventional Commit (respecting repo language). |
+| `pr-create` | Branch/PR creation: interactive draft-checklist flow or direct problem-first PR with verification proof. |
+| `pr-watch` | Monitors PR CI and review bots (`watch_pull_request` in T3 Code, `pr-wait` elsewhere). |
+| `pr-comment` | Formats agent-authored GitHub PR comments. |
+| `review-loop` | Iterative code review loop with a second provider model (`delegate_task` in T3 Code). |
+| `review-council` | Parallel code review across three models from different providers. |
+| `full-stop` | Autonomous end-to-end flow (`code-minimal` → prove → `review-loop` → `pr-create` → `pr-watch`), stops before merge. |
+| `full-send` | Same as `full-stop`, including autonomous merge once the merge gate passes. |
 
 ### Subagents
+
 - `reviewer`: independent read-only PR reviewer.
 
 ## Syncing to other repositories

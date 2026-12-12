@@ -1,5 +1,5 @@
 ---
-name: leaving-pr-comments
+name: pr-comment
 description: Use whenever leaving comments on GitHub.
 ---
 
