@@ -3,7 +3,7 @@ name: pr-review
 description: One independent read-only review of a PR's final diff by a model from another provider. Use for the final review of a PR, or when the user asks for a review.
 ---
 
-One reviewer, one round. The reviewer only reports; you, the agent that requested the review, fix.
+One reviewer, one round. The reviewer only reports; you, the agent that requested the review, fix. If the user asked only for a review, report the findings and fix or edit the PR only when they ask.
 
 ## 1. Pick the reviewer
 
@@ -23,7 +23,7 @@ If no other provider is available, use your own provider one tier below (still n
 
 Do not edit the reviewed files while the review runs. A timeout, error, or empty reply is not an approval.
 
-Base: `git merge-base HEAD origin/<base-branch>` after `git fetch`. Run the checks covering the changed files first and note their result in the brief. The reviewer has no history, so the brief carries everything:
+Review committed work only. For a PR, `git fetch` and check that local `HEAD` equals the PR's `headRefOid` (`gh pr view <n> --json headRefOid,baseRefName`). Base: `git merge-base HEAD origin/<base-branch>`. Run the checks covering the changed files first and note their result in the brief. The reviewer has no history, so the brief carries everything:
 
 ```
 Review only. Do not edit, commit, push, comment on the PR, or start subagents.
@@ -49,4 +49,4 @@ Check every finding against the code yourself; a rare case, another path, or a b
 - **Disagree**: do not start a second round. Report it to the user with both sides in 2-3 lines.
 - **Nit or out of scope**: decline in one line and list it as a follow-up.
 
-Report the reviewer model, verdict, and fixed and declined findings. If a PR is open, add above its attribution line: `Reviewed with pr-review: <model>. Verdict: <verdict>.`
+Report the reviewer model, verdict, and fixed and declined findings. If a PR is open, add above its attribution line, if any (otherwise at the end): `Reviewed with pr-review: <model>. Verdict: <verdict>.`

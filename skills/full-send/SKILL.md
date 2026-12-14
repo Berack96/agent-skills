@@ -48,18 +48,17 @@ one appears.
    that happened, not every case that could. If you are on the default branch,
    create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **File the PR** with the `pr-create` skill. Rebase onto the latest default
-   branch first. Include a brief Verification note showing how you proved the
-   change (`Tests kept: none` is fine when no permanent test cleared the bar).
-4. **Babysit the PR** with the `pr-watch` skill. Fix real findings and CI
-   failures. Get proof for each fix before you push it.
-5. **Final review.** Once CI is green, run `pr-review` once on the final diff
-   and fix its findings.
-6. **Merge** when the merge gate passes.
-7. **Report** in your final message: the PR link, the merge commit, your proof,
+3. **File and drive the PR** with the `pr-create` skill, which runs CI
+   monitoring (`pr-watch`) and the final review (`pr-review`). Rebase onto the
+   latest PR base branch first; for stacked PRs follow `pr-create`'s stack
+   rules. Include a brief Verification note showing how you proved the change
+   (`Tests kept: none` is fine when no permanent test cleared the bar). Get
+   proof for each fix before you push it.
+4. **Merge** when the merge gate passes.
+5. **Report** in your final message: the PR link, the merge commit, your proof,
    and each decision you made for the user.
 
-Stay active from step 1 to step 7. If you end your turn while checks or bots are
+Stay active from step 1 to step 5. If you end your turn while checks or bots are
 pending, the work stops, because nobody will prompt you again. Wait with the
 watcher from `pr-watch`, so something wakes you when the PR changes. In T3
 Code that is `watch_pull_request`. If you stop before the merge, call

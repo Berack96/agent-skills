@@ -6,7 +6,7 @@ Central repository for shared AI agent skills across repositories, for Claude Co
 
 - [`AGENTS.md`](AGENTS.md): canonical instructions file, read by Codex and Antigravity; [`CLAUDE.md`](CLAUDE.md) imports it for Claude Code.
 - [`skills/`](skills): canonical skill definitions (`SKILL.md`).
-- `.agents/skills` → `../skills` (Codex, Antigravity) and `.claude/skills` → `../skills` (Claude Code): symlinks, so every agent finds the same skills.
+- `.agents/skills` → `../skills` (Codex, Antigravity) and `.claude/skills` → `../skills` (Claude Code): symlinks, so every agent finds the same skills. On Windows they need `core.symlinks=true` (Developer Mode or admin); otherwise sync with `symlink: false`, which writes real copies.
 - [`templates/`](templates): minimal files that keep agents away from secrets, to copy once into a repository.
 
 ## Included skills
@@ -27,13 +27,13 @@ To change which models review, edit [`skills/pr-review/models.md`](skills/pr-rev
 
 ## Secret protection
 
-No ignore file works for every agent, and only Claude Code also blocks some shell reads of these files. Copy the ones you need from [`templates/`](templates) to the repository root, merging with existing files:
+No ignore file works for every agent, and none is a guarantee: treat them as a basic barrier. Copy the ones you need from [`templates/`](templates) to the repository root, merging with existing files:
 
 | Agent | File | Notes |
 | --- | --- | --- |
 | Claude Code | `.claude/settings.json` (`permissions.deny`) | Enforced in every permission mode, including bypass; also covers some shell reads such as `cat`. |
-| Codex | `.codex/config.toml` (permission profile) | Loaded only for trusted projects; enforced only inside the sandbox, so not with full access. |
-| Antigravity | `.antigravityignore` | Gitignore syntax. |
+| Codex | `.codex/config.toml` (permission profile) | Loaded only for trusted projects; applies to sandboxed commands only while this profile is active, so `sandbox_mode` or full access overrides it. Deny globs are expanded when each process starts. |
+| Antigravity | `.antigravityignore` | Gitignore syntax; which tools honor it is not documented. |
 
 `.env.example` stays readable on purpose, so agents can see which variables exist.
 

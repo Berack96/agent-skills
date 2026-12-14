@@ -129,7 +129,7 @@ def gh(args: list[str], allow: tuple[int, ...] = (0,)) -> subprocess.CompletedPr
     """Run gh. Retries transient failures (HTTP 5xx or 429, network) with backoff."""
     delay = 2
     for attempt in range(5):
-        proc = subprocess.run(["gh", *args], capture_output=True, text=True)
+        proc = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
         transient = proc.returncode != 0 and bool(TRANSIENT.search(proc.stderr))
         if not transient and proc.returncode in allow:
             return proc
@@ -221,7 +221,10 @@ def lock(repo: str, pr: int) -> Any:
             msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
     except OSError:
         handle.seek(0)
-        pid = handle.read().strip() or "unknown"
+        try:
+            pid = handle.read().strip() or "unknown"
+        except OSError:  # Windows: the locked byte is unreadable by other processes
+            pid = "unknown"
         fail(
             f"pid {pid} already watches {repo}#{pr}, so this watcher exits to avoid "
             f"duplicate events. If no events reach you from it, run `kill {pid}` and start again."
