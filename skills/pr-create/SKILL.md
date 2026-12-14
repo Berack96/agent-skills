@@ -1,32 +1,42 @@
 ---
 name: pr-create
-description: Creates and manages a pull request (branch, commits, problem-first description, verification proof, and pre-ready review). Use when committed work or filing a PR is explicitly requested.
+description: Creates and drives a pull request (branch, draft PR with checklist, commits, ready for review, stacked PRs). Use when committed work or filing a PR is explicitly requested.
 ---
 
-This skill applies only when committed work or filing a PR was explicitly requested — do not open branches, make commits, or open PRs on your own initiative.
-
-Before filing, check whether a PR for this branch already exists (`gh pr list --head <branch>`). Use the repository's language (default **English**, unless `AGENTS.md` / `CLAUDE.md` specifies another language) and its Conventional Commits scope rules.
+Only when committed work or a PR was explicitly requested: never open branches, commit, or open PRs on your own initiative. Before filing, check whether a PR for the branch already exists (`gh pr list --head <branch>`). Write in the repository's language (default **English**, unless `AGENTS.md` / `CLAUDE.md` specifies another language).
 
 ## Title and description
 
-- **Title**: Conventional Commits (`<type>(<scope>): <subject>`), concise, outcome-focused rather than an implementation detail.
-- **Description**: lead with a brief explanation of the problem and the solution (current state, never "it used to be..., then we changed..."). Do not open with an inventory of touched files.
-- **Issue linking**: if the work comes from an issue, include an isolated closing line (e.g. `Closes #<number>`) when targeting the default branch; otherwise note that the issue will not auto-close on merge.
-- **Verification**: include a brief Verification section stating how you proved the change (command output, repro, scenario run, or screenshots; `Tests kept: none` is fine when no permanent test cleared the repo's bar).
-- **Secrets check**: before submitting, verify title, description, quotes, and attachments contain no secrets or private details.
-- **Attribution**: end with `Created with <model> in <harness>.` using the human-readable model name (or harness alone if no model is exposed).
+- **Title**: Conventional Commits (`<type>(<scope>): <subject>`), outcome-focused. The PR is squash-merged, so the title becomes the commit on the default branch: it is the one message that matters.
+- **Description**: brief problem and solution, current state only (never "it used to be..., then we changed..."). Do not open with an inventory of touched files.
+- **Issue linking**: if the work comes from an issue, add an isolated `Closes #<number>` line when targeting the default branch.
+- **Verification**: a brief section stating how you proved the change (command output, repro, screenshots). `Tests kept: none` is fine.
+- **Secrets check**: title, description, quotes, and attachments contain no secrets or private details.
+- **Attribution**: end with the footer your harness requires, if any.
 
-## Two modes
+## Commits
 
-### 1. Multi-step interactive feature/fix (default when implementing step by step)
-1. **Branch**: create a descriptive branch from `origin/main` (or the requested base branch).
-2. **Checklist and first commit**: define the checklist, implement the first item, commit it with `git-commit`, and push.
-3. **Draft PR**: open a **draft** PR immediately with the checklist (first item checked).
-4. **Iterate**: implement remaining checklist items one by one, committing each with `git-commit` and updating the checklist. If scope expands slightly, include it and update the description; if it becomes a separate refactor, ask first.
-5. **Pre-ready review**: run `code-minimal` on your diff, then delegate an independent read-only review to the `reviewer` subagent (passing only the base branch and repo folder) — never review in-process. Fix small findings in the PR; ask for large ones.
-6. **Ready**: remove future-tense notes and mark the PR ready for review.
+Branch commits disappear in the squash merge, so keep them cheap:
 
-### 2. Direct / autonomous PR (when changes are already ready or called from `full-send` / `full-stop`)
-1. Rebase onto the latest default branch if needed and verify the diff with `code-minimal`.
-2. Open a **ready** (non-draft) PR directly so CI and review bots run immediately. If `gh pr create` hits a GraphQL rate limit, fall back to REST (`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`).
-3. If the user asked to monitor the PR, continue with `pr-watch`. Use `pr-comment` for any follow-up PR comment.
+- `git add <file>...` by name: never `git add -A` or `git add .`, never `.env` or other files with secrets, even if git does not ignore them.
+- One logical step per commit, a one-line `<type>: <subject>` message. No body, and do not reread diffs you wrote yourself.
+
+## Flow
+
+1. **Draft**: branch from `origin/<default-branch>` (or the requested base), implement the first checklist item, commit, push, and open a **draft** PR with the checklist (first item checked).
+2. **Work**: one checklist item per commit, updating the checklist. If scope grows slightly, include it and update the description; if it becomes a separate refactor, ask first.
+3. **Ready**: run `code-check`, remove future-tense notes, and mark the PR ready (`gh pr ready`) so CI starts.
+4. **CI**: follow it with `pr-watch` and fix failures.
+5. **Final review**: once CI is green, run `pr-review` on the final diff, fix its findings, and push.
+6. **Merge**: the user squash-merges. Merge yourself only under `full-send`.
+
+Under `full-send` / `full-stop`, when the change is already finished: skip the draft and open the PR ready.
+
+**Local checks**: run only the checks covering the changed files (tests of the touched modules, lint and typecheck on changed files); CI runs the full suite. Run the full suite locally only when the repo has no CI.
+
+## Stacked PRs
+
+When a PR depends on another unmerged one, base it on the parent PR's branch instead of the default branch.
+
+- If `gh stack` is installed (`gh extension list`), use it to create and update the stack.
+- Otherwise leave the PRs stacked as they are: the user creates the stack and merges it on GitHub. Do not rebase or retarget them yourself.

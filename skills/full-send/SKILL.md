@@ -44,16 +44,17 @@ one appears.
 ## Steps
 
 1. **Finish the change.** Complete the goal from the user's request with the
-   smallest change that works, then self-check with `code-minimal`. Fix the case
+   smallest change that works, then self-check with `code-check`. Fix the case
    that happened, not every case that could. If you are on the default branch,
    create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** Use the `review-loop` skill to verify changes.
-4. **File the PR** with the `pr-create` skill. Rebase onto the latest default
+3. **File the PR** with the `pr-create` skill. Rebase onto the latest default
    branch first. Include a brief Verification note showing how you proved the
    change (`Tests kept: none` is fine when no permanent test cleared the bar).
-5. **Babysit the PR** with the `pr-watch` skill. Fix real findings and CI
+4. **Babysit the PR** with the `pr-watch` skill. Fix real findings and CI
    failures. Get proof for each fix before you push it.
+5. **Final review.** Once CI is green, run `pr-review` once on the final diff
+   and fix its findings.
 6. **Merge** when the merge gate passes.
 7. **Report** in your final message: the PR link, the merge commit, your proof,
    and each decision you made for the user.
@@ -71,7 +72,9 @@ reproduction, a screenshot. Use the most direct proof the change allows:
 
 - Reproduce the original failure, apply the fix, then watch the same
   reproduction pass.
-- Run the checks that the repo's CI runs (typecheck, lint, tests).
+- Run the checks covering the changed files (tests of the touched modules,
+  lint and typecheck on changed files). CI runs the full suite; run it locally
+  only when the repo has no CI.
 - Proof is not automatically a permanent CI test. A temporary test that fails
   before the fix and passes after is valid proof; delete it before committing
   unless it clears the repo's testing bar (or, if the repo has none, guards a
